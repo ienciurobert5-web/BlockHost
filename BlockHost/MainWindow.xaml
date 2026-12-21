@@ -1,0 +1,2389 @@
+﻿<Window x:Class="BlockHost.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BlockHost"
+        Icon="Assets/BlockHost.ico"
+        Height="780" Width="1200"
+        MinHeight="650" MinWidth="950"
+        WindowStartupLocation="CenterScreen"
+        Background="#0D1117"
+        Foreground="#E6EDF3"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+
+        <Style x:Key="ModsSortComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#E6EDF3"/>
+            <Setter Property="Background" Value="#202C38"/>
+            <Setter Property="BorderBrush" Value="#344454"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="#E6EDF3"/>
+                        <Setter Property="Background" Value="#202C38"/>
+                        <Setter Property="Padding" Value="10,8"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ItemBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="#304456"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="#263B4B"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="DropDownToggle" Focusable="False"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press" Background="{TemplateBinding Background}"
+                                          BorderBrush="{TemplateBinding BorderBrush}"
+                                          BorderThickness="{TemplateBinding BorderThickness}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="30"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ContentPresenter Grid.Column="0" Margin="10,0,4,0"
+                                                                  VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                                <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0"
+                                                      Stroke="#B8C5D1" StrokeThickness="1.6"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False" Margin="10,0,30,0"
+                                              VerticalAlignment="Center" HorizontalAlignment="Left"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Border Background="#202C38" BorderBrush="#344454" BorderThickness="1"
+                                        CornerRadius="5" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="280" CanContentScroll="True">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#9AA9B7"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="15,12"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="NavBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="#202D38"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#35C878"/>
+            <Setter Property="Foreground" Value="#07150D"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="18,11"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ActionBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ActionBorder" Property="Background" Value="#49DD8B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ActionBorder" Property="Background" Value="#26A962"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FieldBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#202D38"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#344453"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CaretBrush" Value="White"/>
+        </Style>
+
+        <Style x:Key="FieldCombo" TargetType="ComboBox">
+            <Setter Property="Background" Value="#202D38"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#344453"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="#202D38"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="Padding" Value="10,8"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter Property="Background" Value="#344453"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#28533B"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="MainBorder"
+                                    Background="#202D38"
+                                    BorderBrush="#344453"
+                                    BorderThickness="1"
+                                    CornerRadius="5"/>
+                            <ToggleButton x:Name="DropDownButton"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Grid Background="Transparent">
+                                            <Path Data="M 0 0 L 4 4 L 8 0 Z"
+                                                  Fill="#AAB8C5"
+                                                  HorizontalAlignment="Right"
+                                                  VerticalAlignment="Center"
+                                                  Margin="0,0,12,0"/>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="SelectionPresenter"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              Margin="10,0,30,0"
+                                              IsHitTestVisible="False"/>
+                            <TextBox x:Name="PART_EditableTextBox"
+                                     Background="Transparent"
+                                     Foreground="White"
+                                     BorderThickness="0"
+                                     Padding="10,0,30,0"
+                                     VerticalContentAlignment="Center"
+                                     Visibility="Collapsed"/>
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="#202D38"
+                                        BorderBrush="#344453"
+                                        BorderThickness="1"
+                                        CornerRadius="5"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="250">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEditable" Value="True">
+                                <Setter TargetName="SelectionPresenter" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MainBorder" Property="BorderBrush" Value="#35C878"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="MainBorder" Property="BorderBrush" Value="#35C878"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+
+        <Style x:Key="ServerControlButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="8"
+                        Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="235"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SIDEBAR -->
+        <Border Grid.Column="0" Background="#111820"
+                BorderBrush="#263340" BorderThickness="0,0,1,0">
+            <DockPanel Margin="18">
+                <StackPanel DockPanel.Dock="Top">
+                    <StackPanel Orientation="Horizontal" Margin="4,12,0,38">
+                        <!-- BlockHost brand mark: B tile + compact three-unit server rack. -->
+                        <Grid Width="70" Height="40" VerticalAlignment="Center">
+                            <Border Width="36" Height="36" CornerRadius="9"
+                                    Background="#35C878" HorizontalAlignment="Left"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="B" Foreground="#07150D" FontSize="23"
+                                           FontWeight="Bold" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+
+                            <Border Width="27" Height="38" CornerRadius="5"
+                                    Background="#1F2D39" BorderBrush="#536879"
+                                    BorderThickness="1.2" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" Padding="3">
+                                <StackPanel VerticalAlignment="Center">
+                                    <Border Height="8" CornerRadius="2" Background="#0D141C"
+                                            BorderBrush="#405566" BorderThickness="0.6"
+                                            Margin="0,1.2">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                    Margin="3,0">
+                                            <Ellipse Width="3.5" Height="3.5" Fill="#35C878"/>
+                                            <Border Width="8" Height="2" Background="#607789"
+                                                    CornerRadius="1" Margin="3,0,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Height="8" CornerRadius="2" Background="#0D141C"
+                                            BorderBrush="#405566" BorderThickness="0.6"
+                                            Margin="0,1.2">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                    Margin="3,0">
+                                            <Ellipse Width="3.5" Height="3.5" Fill="#35C878"/>
+                                            <Border Width="8" Height="2" Background="#607789"
+                                                    CornerRadius="1" Margin="3,0,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Height="8" CornerRadius="2" Background="#0D141C"
+                                            BorderBrush="#405566" BorderThickness="0.6"
+                                            Margin="0,1.2">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                    Margin="3,0">
+                                            <Ellipse Width="3.5" Height="3.5" Fill="#35C878"/>
+                                            <Border Width="8" Height="2" Background="#607789"
+                                                    CornerRadius="1" Margin="3,0,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="BlockHost" FontSize="19" FontWeight="Bold" Foreground="White"/>
+                            <TextBlock Text="SERVER MANAGER" FontSize="9" Foreground="#718292"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="Bold"
+                               Foreground="#647585" Margin="12,0,0,12"/>
+
+                    <Button x:Name="DashboardButton" Style="{StaticResource NavButton}"
+                            Content="▦    Dashboard" Tag="Dashboard" Click="NavigationButton_Click"/>
+                    <Button x:Name="ServersButton" Style="{StaticResource NavButton}"
+                            Content="▣    My Servers" Tag="My Servers" Click="NavigationButton_Click"/>
+                    <Button x:Name="CreateButton" Style="{StaticResource NavButton}"
+                            Content="＋    Create Server" Tag="Create Server" Click="NavigationButton_Click"/>
+
+                    <TextBlock Text="MANAGEMENT" FontSize="10" FontWeight="Bold"
+                               Foreground="#647585" Margin="12,30,0,12"/>
+
+                    <Button x:Name="ModsButton" Style="{StaticResource NavButton}"
+                            Content="⬡    Mods &amp; Plugins" Tag="Mods &amp; Plugins" Click="NavigationButton_Click"/>
+                    <Button x:Name="NetworkingButton" Style="{StaticResource NavButton}"
+                            Content="◉    Networking" Tag="Networking" Click="NavigationButton_Click"/>
+                    <Button x:Name="BackupsButton" Style="{StaticResource NavButton}"
+                            Content="▤    Backups" Tag="Backups" Click="NavigationButton_Click"/>
+                    <Button x:Name="ArchivedButton" Style="{StaticResource NavButton}"
+                            Content="▧    Archived Servers" Tag="Archived Servers" Click="NavigationButton_Click"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,8">
+                    <Border Height="1" Background="#263340" Margin="0,0,0,15"/>
+                    <Button x:Name="SettingsButton" Style="{StaticResource NavButton}"
+                            Content="⚙    Settings" Tag="Settings" Click="NavigationButton_Click"/>
+                    <TextBlock x:Name="SidebarVersionText"
+           Text="Loading version..."
+           Foreground="#647585"
+           FontSize="10"
+           Margin="12,16,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- DASHBOARD -->
+        <Grid x:Name="DashboardContent" Grid.Column="1" Margin="34,27,34,25" Visibility="Visible">
+            <StackPanel>
+                <TextBlock Text="Dashboard" FontSize="25" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Manage your Minecraft servers." FontSize="13"
+                           Foreground="#8797A6" Margin="0,5,0,30"/>
+                <Border Background="#172A22" BorderBrush="#28533B" BorderThickness="1"
+                        CornerRadius="12" Padding="25" Margin="0,0,0,25">
+                    <StackPanel>
+                        <TextBlock Text="YOUR SERVERS, YOUR RULES." Foreground="#48D98A"
+                                   FontSize="11" FontWeight="Bold"/>
+                        <TextBlock Text="Welcome to BlockHost" FontSize="25"
+                                   FontWeight="Bold" Foreground="White" Margin="0,9,0,5"/>
+                        <TextBlock Text="Everything you need to manage your Minecraft servers."
+                                   Foreground="#A9C3B4" FontSize="13"/>
+                    </StackPanel>
+                </Border>
+                <Grid Margin="0,0,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- TOTAL SERVERS -->
+                    <Border Grid.Column="0"
+            Background="#161F29"
+            BorderBrush="#263340"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="22"
+            Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="TOTAL SERVERS"
+                       Foreground="#8797A6"
+                       FontSize="11"
+                       FontWeight="Bold"/>
+
+                            <TextBlock x:Name="DashboardTotalServersText"
+                       Text="0"
+                       Foreground="White"
+                       FontSize="32"
+                       FontWeight="Bold"
+                       Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ONLINE SERVERS -->
+                    <Border Grid.Column="1"
+            Background="#161F29"
+            BorderBrush="#263340"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="22"
+            Margin="5,0">
+                        <StackPanel>
+                            <TextBlock Text="ONLINE SERVERS"
+                       Foreground="#8797A6"
+                       FontSize="11"
+                       FontWeight="Bold"/>
+
+                            <TextBlock x:Name="DashboardOnlineServersText"
+                       Text="0"
+                       Foreground="#48D98A"
+                       FontSize="32"
+                       FontWeight="Bold"
+                       Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- PLAYIT TUNNELS -->
+                    <Border Grid.Column="2"
+            Background="#161F29"
+            BorderBrush="#263340"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="22"
+            Margin="10,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="PLAYIT.GG TUNNELS"
+                       Foreground="#8797A6"
+                       FontSize="11"
+                       FontWeight="Bold"/>
+
+                            <TextBlock Text="Manual setup available"
+                       Foreground="#E6EDF3"
+                       FontSize="17"
+                       FontWeight="SemiBold"
+                       Margin="0,16,0,0"
+                       TextWrapping="Wrap"/>
+                        <TextBlock Text="Configure Playit.gg in Networking."
+                       Foreground="#8797A6"
+                       FontSize="11"
+                       Margin="0,5,0,0"
+                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- RECENTLY STARTED -->
+                <Border x:Name="RecentlyStartedPanel"
+                Background="#161F29"
+                BorderBrush="#263340"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="22"
+                Margin="0,25,0,0"
+                Visibility="Collapsed">
+
+                    <StackPanel>
+                        <TextBlock Text="RECENTLY STARTED"
+                           Foreground="#8797A6"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Margin="0,0,0,15"/>
+
+                        <StackPanel x:Name="RecentlyStartedList"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </Grid>
+
+        <!-- MY SERVERS -->
+        <Grid x:Name="MyServersContent" Grid.Column="1" Margin="34,27,34,25" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="My Servers" FontSize="27" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="All server folders found in your BlockHost Servers directory."
+                           FontSize="13" Foreground="#8797A6" Margin="0,5,0,20"/>
+            </StackPanel>
+
+            <!-- Count and refresh have separate columns, so they cannot overlap. -->
+            <Grid Grid.Row="1" Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ServerCountText" Text="0 servers"
+                           Foreground="#AAB8C5" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="Refresh"
+                        Style="{StaticResource ActionButton}"
+                        Padding="18,8" MinWidth="105"
+                        Click="RefreshServers_Click"/>
+            </Grid>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <ItemsControl x:Name="ServersList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#161F29" BorderBrush="#263340"
+                                        BorderThickness="1" CornerRadius="10"
+                                        Padding="18" Margin="0,0,0,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" Foreground="White"
+                                                       FontSize="16" FontWeight="SemiBold"/>
+                                            <TextBlock Foreground="#8797A6" FontSize="12" Margin="0,6,0,0">
+                                                <Run Text="{Binding Software}"/>
+                                                <Run Text="  •  "/>
+                                                <Run Text="{Binding Version}"/>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding FolderPath}" Foreground="#647585"
+                                                       FontSize="10" Margin="0,5,0,0"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Manage"
+                                                Style="{StaticResource ActionButton}"
+                                                VerticalAlignment="Center" Padding="20,10"
+                                                Tag="{Binding}" Click="ManageServer_Click"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border x:Name="NoServersPanel" Background="#161F29"
+                            BorderBrush="#263340" BorderThickness="1"
+                            CornerRadius="10" Padding="35" Visibility="Collapsed">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="No servers found" Foreground="White"
+                                       FontSize="18" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Create a server and it will appear here automatically."
+                                       Foreground="#8797A6" FontSize="12"
+                                       Margin="0,8,0,18" HorizontalAlignment="Center"/>
+                            <Button Content="Create Server" Style="{StaticResource ActionButton}"
+                                    Tag="Create Server" Click="NavigationButton_Click"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- SERVER MANAGEMENT -->
+        <Grid x:Name="ManageServerContent" Grid.Column="1"
+              Margin="34,27,34,25" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="0,0,0,18">
+                <Button Content="←  My Servers" Style="{StaticResource NavButton}"
+                        Padding="0,7,12,7" Click="BackToServers_Click"/>
+                <TextBlock x:Name="ManageServerTitle" Text="Server"
+                           FontSize="25" FontWeight="Bold" Foreground="White"
+                           VerticalAlignment="Center" Margin="18,0,0,0"/>
+            </DockPanel>
+
+
+            <Border x:Name="ManageServerStatsBorder" Grid.Row="1"
+        Background="#161F29"
+        BorderBrush="#263340"
+        BorderThickness="1"
+        CornerRadius="10"
+        Padding="15"
+        Margin="0,0,0,18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="SERVER NAME" Foreground="#718292"
+                       FontSize="10" FontWeight="Bold"/>
+                        <TextBlock x:Name="ManageNameStat" Text="-"
+                       Foreground="White" FontSize="15"
+                       FontWeight="SemiBold" Margin="0,5,0,0"
+                       TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="STATUS" Foreground="#718292"
+                       FontSize="10" FontWeight="Bold"/>
+                        <TextBlock x:Name="ManageStatusStat" Text="Offline"
+                       Foreground="#FF7777" FontSize="15"
+                       FontWeight="SemiBold" Margin="0,5,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="PLAYERS" Foreground="#718292"
+                       FontSize="10" FontWeight="Bold"/>
+                        <TextBlock x:Name="ManagePlayersStat" Text="—"
+                       Foreground="White" FontSize="15"
+                       FontWeight="SemiBold" Margin="0,5,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="3">
+                        <TextBlock Text="SOFTWARE" Foreground="#718292"
+                       FontSize="10" FontWeight="Bold"/>
+                        <TextBlock x:Name="ManageSoftwareStat" Text="-"
+                       Foreground="White" FontSize="15"
+                       FontWeight="SemiBold" Margin="0,5,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="VERSION" Foreground="#718292"
+                       FontSize="10" FontWeight="Bold"/>
+                        <TextBlock x:Name="ManageVersionStat" Text="-"
+                       Foreground="White" FontSize="15"
+                       FontWeight="SemiBold" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,15">
+                <Button Content="Server" Tag="Server" Style="{StaticResource NavButton}" Click="ManageTab_Click"/>
+                <Button Content="Options" Tag="Options" Style="{StaticResource NavButton}" Click="ManageTab_Click"/>
+                <Button Content="Players" Tag="Players" Style="{StaticResource NavButton}" Click="ManageTab_Click"/>
+                <Button x:Name="ModsPluginsTabButton" Content="Mods" Tag="Mods"
+                        Style="{StaticResource NavButton}" Click="ManageTab_Click"/>
+                <Button Content="World" Tag="World" Style="{StaticResource NavButton}" Click="ManageTab_Click"/>
+                <Button Content="Files" Tag="Files" Style="{StaticResource NavButton}" Click="ManageTab_Click"/>
+            </StackPanel>
+
+            <Border Grid.Row="3" Background="#161F29" BorderBrush="#263340"
+        BorderThickness="1" CornerRadius="10" Padding="22">
+
+                <Grid>
+
+                    <!-- SERVER TAB -->
+                    <Grid x:Name="ServerTabContent" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- START / STOP / RESTART -->
+                        <StackPanel Grid.Row="0" Orientation="Horizontal"
+                        Margin="0,0,0,18">
+
+                            <Button x:Name="StartStopButton"
+                        Content="Start"
+                        Background="#168B4B"
+                        Style="{StaticResource ServerControlButton}"
+                        MinWidth="120"
+                        Click="StartStopServer_Click"/>
+
+                            <Button x:Name="RestartServerButton"
+                        Content="Restart"
+                        Background="#2475C5"
+                        Style="{StaticResource ServerControlButton}"
+                        MinWidth="120"
+                        Margin="10,0,0,0"
+                        Click="RestartServer_Click"/>
+                        </StackPanel>
+
+                        <!-- CONSOLE -->
+                        <Border Grid.Row="1"
+                    Background="#080B0E"
+                    BorderBrush="#263340"
+                    BorderThickness="1"
+                    CornerRadius="9"
+                    Padding="12"
+                    MinHeight="280">
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- CONSOLE HEADER -->
+                                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <TextBlock Text="CONSOLE"
+                                   Foreground="#AAB8C5"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+
+                                    <TextBlock x:Name="ConsoleStatusText"
+                                   Text="Offline"
+                                   Foreground="#FF7777"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Right"
+                                   DockPanel.Dock="Right"/>
+                                </DockPanel>
+
+                                <!-- LIVE OUTPUT -->
+                                <TextBox x:Name="ConsoleOutput"
+                             Grid.Row="1"
+                             Background="#080B0E"
+                             Foreground="#B7E4C7"
+                             BorderThickness="0"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             IsReadOnly="True"
+                             IsReadOnlyCaretVisible="True"
+                             TextWrapping="NoWrap"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             Text="Waiting for server to start..."/>
+
+                                <!-- COMMAND INPUT -->
+                                <Grid Grid.Row="2" Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBox x:Name="ConsoleCommandBox"
+                                 Grid.Column="0"
+                                 Background="#171C22"
+                                 Foreground="White"
+                                 BorderBrush="#344453"
+                                 BorderThickness="1"
+                                 Padding="11,9"
+                                 FontFamily="Consolas"
+                                 FontSize="12"
+                                 CaretBrush="White"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="Enter a Minecraft server command"
+                                 KeyDown="ConsoleCommandBox_KeyDown"/>
+
+                                    <Button Grid.Column="1"
+                                Content="Send"
+                                Background="#2475C5"
+                                Foreground="White"
+                                FontWeight="SemiBold"
+                                Padding="18,9"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Margin="8,0,0,0"
+                                Click="SendCommand_Click"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- DELETE SERVER -->
+                        <Button Grid.Row="2"
+                    Content="Delete Server"
+                    Background="#C93643"
+                    Style="{StaticResource ServerControlButton}"
+                    HorizontalAlignment="Left"
+                    Margin="0,18,0,0"
+                    Click="DeleteServer_Click"/>
+                    </Grid>
+
+                    <!-- OTHER MANAGEMENT TABS -->
+
+                    <!-- OTHER MANAGEMENT TABS -->
+                    <ScrollViewer x:Name="ManageTabContent"
+              VerticalScrollBarVisibility="Auto"
+              Visibility="Collapsed">
+
+                        <StackPanel>
+
+                            <TextBlock x:Name="ManageTabTitle"
+                   Text="Options"
+                   Foreground="White"
+                   FontSize="22"
+                   FontWeight="Bold"/>
+
+                            <TextBlock x:Name="ManageTabDescription"
+                   Text="Configure your Minecraft server."
+                   Foreground="#8797A6"
+                   FontSize="13"
+                   Margin="0,6,0,22"/>
+
+                            <!-- GENERAL -->
+                            <Border Background="#111820"
+                BorderBrush="#263340"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="20"
+                Margin="0,0,0,15">
+
+                                <StackPanel>
+                                    <TextBlock Text="GENERAL"
+                           Foreground="#48D98A"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Margin="0,0,0,18"/>
+
+                                    <TextBlock Text="Server Name"
+                           Foreground="White"
+                           FontSize="13"
+                           FontWeight="SemiBold"/>
+
+                                    <TextBox x:Name="OptionsServerNameBox"
+                         Style="{StaticResource FieldBox}"
+                         Margin="0,7,0,17"/>
+
+                                    <TextBlock Text="Message of the Day (MOTD)"
+                           Foreground="White"
+                           FontSize="13"
+                           FontWeight="SemiBold"/>
+
+                                    <TextBox x:Name="OptionsMotdBox"
+                         Style="{StaticResource FieldBox}"
+                         Margin="0,7,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- GAMEPLAY -->
+                            <Border Background="#111820"
+                BorderBrush="#263340"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="20"
+                Margin="0,0,0,15">
+
+                                <StackPanel>
+                                    <TextBlock Text="GAMEPLAY"
+                           Foreground="#48D98A"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Margin="0,0,0,18"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Margin="0,0,10,15">
+                                            <TextBlock Text="Difficulty"
+                                   Foreground="White"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,7"/>
+
+                                            <ComboBox x:Name="OptionsDifficultyBox"
+                                  Style="{StaticResource FieldCombo}">
+                                                <ComboBoxItem Content="Peaceful"/>
+                                                <ComboBoxItem Content="Easy"/>
+                                                <ComboBoxItem Content="Normal"/>
+                                                <ComboBoxItem Content="Hard"/>
+                                            </ComboBox>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Margin="10,0,0,15">
+                                            <TextBlock Text="Default Gamemode"
+                                   Foreground="White"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,7"/>
+
+                                            <ComboBox x:Name="OptionsGamemodeBox"
+                                  Style="{StaticResource FieldCombo}">
+                                                <ComboBoxItem Content="Survival"/>
+                                                <ComboBoxItem Content="Creative"/>
+                                                <ComboBoxItem Content="Adventure"/>
+                                                <ComboBoxItem Content="Spectator"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="Maximum Players"
+                           Foreground="White"
+                           FontSize="13"
+                           FontWeight="SemiBold"/>
+
+                                    <TextBox x:Name="OptionsMaxPlayersBox"
+                         Style="{StaticResource FieldBox}"
+                         Margin="0,7,0,17"/>
+
+                                    <CheckBox x:Name="OptionsPvpCheck"
+                          Content="Enable PvP"
+                          Foreground="White"
+                          FontSize="13"
+                          Margin="0,0,0,12"/>
+
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ACCESS -->
+                            <Border Background="#111820"
+                BorderBrush="#263340"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="20"
+                Margin="0,0,0,15">
+
+                                <StackPanel>
+                                    <TextBlock Text="ACCESS &amp; SECURITY"
+                           Foreground="#48D98A"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Margin="0,0,0,18"/>
+
+                                    <CheckBox x:Name="OptionsOnlineModeCheck"
+                          Content="Online Mode"
+                          Foreground="White"
+                          FontSize="13"
+                          Margin="0,0,0,8"/>
+
+                                    <TextBlock Text="When enabled, players must authenticate with Minecraft's official services."
+                           Foreground="#8797A6"
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,17"/>
+
+                                    <CheckBox x:Name="OptionsWhitelistCheck"
+                          Content="Enable Whitelist"
+                          Foreground="White"
+                          FontSize="13"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- PERFORMANCE -->
+                            <Border Background="#111820"
+                BorderBrush="#263340"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="20"
+                Margin="0,0,0,15">
+
+                                <StackPanel>
+                                    <TextBlock Text="PERFORMANCE"
+                           Foreground="#48D98A"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Margin="0,0,0,18"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Margin="0,0,10,0">
+                                            <TextBlock Text="View Distance"
+                                   Foreground="White"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,7"/>
+
+                                            <TextBox x:Name="OptionsViewDistanceBox"
+                                 Style="{StaticResource FieldBox}"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                            <TextBlock Text="Simulation Distance"
+                                   Foreground="White"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,7"/>
+
+                                            <TextBox x:Name="OptionsSimulationDistanceBox"
+                                 Style="{StaticResource FieldBox}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+
+                            <!-- LAUNCH CONFIGURATION -->
+                            <Border Background="#111820"
+        BorderBrush="#263340"
+        BorderThickness="1"
+        CornerRadius="10"
+        Padding="20"
+        Margin="0,0,0,15">
+
+                                <StackPanel>
+                                    <TextBlock Text="LAUNCH CONFIGURATION"
+                   Foreground="#48D98A"
+                   FontSize="11"
+                   FontWeight="Bold"
+                   Margin="0,0,0,18"/>
+
+                                    <TextBlock Text="Launch Type"
+                   Foreground="White"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,7"/>
+
+                                    <ComboBox x:Name="OptionsLaunchTypeBox"
+                  Style="{StaticResource FieldCombo}"
+                  SelectionChanged="OptionsLaunchTypeBox_SelectionChanged">
+                                        <ComboBoxItem Content="Jar"/>
+                                        <ComboBoxItem Content="Arguments"/>
+                                    </ComboBox>
+
+                                    <TextBlock Text="Launch Arguments"
+                   Foreground="White"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Margin="0,17,0,7"/>
+
+                                    <TextBox x:Name="OptionsLaunchArgumentsBox"
+                 Style="{StaticResource FieldBox}"
+                 IsEnabled="False"
+                 ToolTip="Enter Java launch arguments"
+                 Margin="0,0,0,10"/>
+
+                                    <TextBlock Text="Jar mode automatically launches server.jar. Arguments mode lets you specify a custom Java launch command."
+                   Foreground="#8797A6"
+                   FontSize="11"
+                   TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+
+                            <!-- SERVER ICON -->
+                            <Border Background="#111820"
+                BorderBrush="#263340"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="20"
+                Margin="0,0,0,15">
+
+                                <StackPanel>
+                                    <TextBlock Text="SERVER ICON"
+                           Foreground="#48D98A"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Margin="0,0,0,18"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Width="100"
+                            Height="100"
+                            Background="#202D38"
+                            BorderBrush="#344453"
+                            BorderThickness="1"
+                            CornerRadius="9"
+                            Padding="5">
+
+                                            <Image x:Name="ServerIconPreview"
+                               Stretch="Uniform"/>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1"
+                                Margin="20,0,0,0"
+                                VerticalAlignment="Center">
+
+                                            <TextBlock Text="Custom Server Icon"
+                                   Foreground="White"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"/>
+
+                                            <TextBlock Text="Choose an image from your computer."
+                                   Foreground="#8797A6"
+                                   FontSize="11"
+                                   Margin="0,5,0,12"/>
+
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="ChooseServerIconButton"
+                                    Content="Choose Image"
+                                    Style="{StaticResource ActionButton}"
+                                    Padding="14,8"/>
+
+                                                <Button x:Name="RemoveServerIconButton"
+                                    Content="Remove"
+                                    Background="#344453"
+                                    Foreground="White"
+                                    FontWeight="SemiBold"
+                                    BorderThickness="0"
+                                    Padding="14,8"
+                                    Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="Accepted formats: PNG, JPG and JPEG only. Images will be converted to Minecraft's 64 × 64 PNG format."
+                           Foreground="#8797A6"
+                           FontSize="11"
+                           TextWrapping="Wrap"
+                           Margin="0,15,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- SAVE -->
+                            <Border Background="#172A22"
+                BorderBrush="#28533B"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="18"
+                Margin="0,0,0,5">
+
+                                <StackPanel>
+                                    <TextBlock Text="SAVE CONFIGURATION"
+                           Foreground="#48D98A"
+                           FontSize="11"
+                           FontWeight="Bold"/>
+
+                                    <TextBlock Text="Some settings require a server restart before they take effect."
+                           Foreground="#A9C3B4"
+                           FontSize="11"
+                           Margin="0,7,0,14"
+                           TextWrapping="Wrap"/>
+
+                                    <Button x:Name="SaveOptionsButton"
+                        Content="Save Changes"
+                        Style="{StaticResource ActionButton}"
+                        HorizontalAlignment="Left"
+                        Padding="22,11"/>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+
+                    <!-- MODS BROWSER -->
+                    <Grid x:Name="ModsTabContent" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Mod Browser" Foreground="White"
+                                           FontSize="23" FontWeight="Bold"/>
+                                <TextBlock x:Name="ModsCompatibilityText"
+                                           Text="Finding mods for this server..."
+                                           Foreground="#91A0AE" FontSize="12" Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+            Orientation="Horizontal"
+            VerticalAlignment="Center">
+
+                                <Border Background="#263746"
+            CornerRadius="7"
+            Padding="12,7">
+                                    <TextBlock Text="MODRINTH"
+                   Foreground="#7DE0A4"
+                   FontSize="11"
+                   FontWeight="Bold"/>
+                                </Border>
+
+                                <Button Content="Generate Sync Manifest"
+            Margin="10,0,0,0"
+            Padding="14,8"
+            Style="{StaticResource ServerControlButton}"
+            Background="#168B4B"
+            Click="GenerateBlockSyncManifest_Click"/>
+                            </StackPanel>
+
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ModsSearchBox" Height="40" Padding="12,8"
+                                     FontSize="13" Foreground="White" Background="#0F151C"
+                                     BorderBrush="#344454" BorderThickness="1"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Search Modrinth mods"
+                                     TextChanged="ModsSearchBox_TextChanged"/>
+                            <ComboBox x:Name="ModsSortCombo" Grid.Column="1" Height="40"
+                                      Margin="10,0,0,0" SelectedIndex="0"
+                                      Style="{StaticResource ModsSortComboBoxStyle}"
+                                      SelectionChanged="ModsSortCombo_SelectionChanged">
+                                <ComboBoxItem Content="Relevance" Tag="relevance"/>
+                                <ComboBoxItem Content="Downloads" Tag="downloads"/>
+                                <ComboBoxItem Content="Recently updated" Tag="updated"/>
+                                <ComboBoxItem Content="Newest" Tag="newest"/>
+                            </ComboBox>
+                            <Button Grid.Column="2" Content="Search" MinWidth="100"
+                                    Margin="10,0,0,0" Padding="18,8"
+                                    Style="{StaticResource ServerControlButton}"
+                                    Background="#168B4B" Click="SearchModsButton_Click"/>
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="#10171F" BorderBrush="#263746"
+                                BorderThickness="1" CornerRadius="8" Padding="8">
+                            <Grid>
+                            <ScrollViewer x:Name="ModsResultsPanel" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="ModsResultsList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#19232D" BorderBrush="#2A3947"
+                                                    BorderThickness="1" CornerRadius="8"
+                                                    Padding="12" Margin="0,0,0,8"
+                                                    Cursor="Hand" MouseLeftButtonUp="ModCard_MouseLeftButtonUp">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="58"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="52" Height="52" CornerRadius="8"
+                                                            Background="#263746" ClipToBounds="True">
+                                                        <Image Source="{Binding IconUrl}" Stretch="UniformToFill"/>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="12,0,12,0"
+                                                                VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Title}" Foreground="White"
+                                                                   FontSize="15" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding AuthorLine}" Foreground="#8FA2B3"
+                                                                   FontSize="11" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding Description}" Foreground="#C0CAD3"
+                                                                   FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"
+                                                                   MaxHeight="38"/>
+                                                        <TextBlock Text="{Binding MetadataLine}" Foreground="#7DE0A4"
+                                                                   FontSize="10" Margin="0,5,0,0"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2"
+        VerticalAlignment="Center" Padding="14,7" MinWidth="82"
+        Tag="{Binding ProjectId}" Click="InstallMod_Click"
+        Foreground="White" BorderThickness="0" Cursor="Hand">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Background" Value="#168B4B"/>
+                                                                <Setter Property="Content" Value="Install"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                                                        <Setter Property="Background" Value="#C83D45"/>
+                                                                        <Setter Property="Content" Value="Remove"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <Grid x:Name="ModDetailsPanel" Visibility="Collapsed" Background="#10171F">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0" Margin="8,4,8,12">
+                                    <Button Content="← Back to results" Click="BackToModsResults_Click"
+                                            HorizontalAlignment="Left" Padding="10,6" Margin="0,0,0,12"
+                                            Background="#263746" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                    <TextBlock x:Name="ModDetailsTitle" Text="Mod name" Foreground="White"
+                                               FontSize="22" FontWeight="Bold"/>
+                                    <TextBlock x:Name="ModDetailsAuthor" Text="By author • Modrinth"
+                                               Foreground="#91A0AE" FontSize="12" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Margin="8,0,8,8">
+                                        <TextBlock Text="DESCRIPTION" Foreground="#7DE0A4" FontSize="11"
+                                                   FontWeight="Bold" Margin="0,0,0,7"/>
+                                        <TextBlock x:Name="ModDetailsDescription" Text=""
+                                                   Foreground="#C0CAD3" FontSize="13" TextWrapping="Wrap"
+                                                   LineHeight="20" Margin="0,0,0,18"/>
+                                        <TextBlock Text="VERSIONS" Foreground="#7DE0A4" FontSize="11"
+                                                   FontWeight="Bold" Margin="0,0,0,8"/>
+                                        <StackPanel x:Name="ModDetailsVersions"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                                <TextBlock x:Name="ModDetailsStatus" Grid.Row="2" Text="Loading..."
+                                           Foreground="#91A0AE" FontSize="11" Margin="8,8,8,2"/>
+                            </Grid>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock x:Name="ModsResultsStatus" Grid.Row="3"
+                                   Text="Search Modrinth for compatible mods."
+                                   Foreground="#91A0AE" FontSize="11" Margin="2,10,0,0"/>
+                    </Grid>
+
+
+                    <!-- PLUGINS BROWSER -->
+                    <Grid x:Name="PluginsTabContent" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- HEADER -->
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel>
+                                <TextBlock Text="Plugin Browser"
+                       Foreground="White"
+                       FontSize="23"
+                       FontWeight="Bold"/>
+
+                                <TextBlock x:Name="PluginsCompatibilityText"
+                       Text="Finding plugins for this server..."
+                       Foreground="#91A0AE"
+                       FontSize="12"
+                       Margin="0,5,0,0"/>
+                            </StackPanel>
+
+                            <Border Grid.Column="1"
+                Background="#263746"
+                CornerRadius="7"
+                Padding="12,7"
+                VerticalAlignment="Center">
+                                <TextBlock Text="MODRINTH"
+                       Foreground="#7DE0A4"
+                       FontSize="11"
+                       FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- SEARCH -->
+                        <Grid Grid.Row="1" Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox x:Name="PluginsSearchBox"
+         Height="40"
+         Padding="12,8"
+         FontSize="13"
+         Foreground="White"
+         Background="#0F151C"
+         BorderBrush="#344454"
+         BorderThickness="1"
+         VerticalContentAlignment="Center"
+         ToolTip="Search Modrinth plugins"
+         TextChanged="PluginsSearchBox_TextChanged"/>
+
+                            <ComboBox x:Name="PluginsSortCombo"
+                  Grid.Column="1"
+                  Height="40"
+                  Margin="10,0,0,0"
+                  SelectedIndex="0"
+                  Style="{StaticResource ModsSortComboBoxStyle}">
+                                <ComboBoxItem Content="Relevance" Tag="relevance"/>
+                                <ComboBoxItem Content="Downloads" Tag="downloads"/>
+                                <ComboBoxItem Content="Recently updated" Tag="updated"/>
+                                <ComboBoxItem Content="Newest" Tag="newest"/>
+                            </ComboBox>
+
+                            <Button Grid.Column="2"
+                Content="Search"
+                MinWidth="100"
+                Margin="10,0,0,0"
+                Padding="18,8"
+                Style="{StaticResource ServerControlButton}"
+                Background="#168B4B"/>
+                        </Grid>
+
+                        <!-- RESULTS AND DETAILS -->
+                        <Border Grid.Row="2"
+            Background="#10171F"
+            BorderBrush="#263746"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="8">
+
+                            <Grid>
+                                <!-- SEARCH RESULTS -->
+                                <ScrollViewer x:Name="PluginsResultsPanel"
+                          VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl x:Name="PluginsResultsList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#19232D"
+                                    BorderBrush="#2A3947"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Margin="0,0,0,8">
+
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="58"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Border Width="52"
+                                            Height="52"
+                                            CornerRadius="8"
+                                            Background="#263746"
+                                            ClipToBounds="True">
+                                                            <Image Source="{Binding IconUrl}"
+                                               Stretch="UniformToFill"/>
+                                                        </Border>
+
+                                                        <StackPanel Grid.Column="1"
+                                                Margin="12,0,12,0"
+                                                VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}"
+                                                   Foreground="White"
+                                                   FontSize="15"
+                                                   FontWeight="SemiBold"/>
+
+                                                            <TextBlock Text="{Binding AuthorLine}"
+                                                   Foreground="#8FA2B3"
+                                                   FontSize="11"
+                                                   Margin="0,3,0,0"/>
+
+                                                            <TextBlock Text="{Binding Description}"
+                                                   Foreground="#C0CAD3"
+                                                   FontSize="12"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,5,0,0"
+                                                   MaxHeight="38"/>
+
+                                                            <TextBlock Text="{Binding MetadataLine}"
+                                                   Foreground="#7DE0A4"
+                                                   FontSize="10"
+                                                   Margin="0,5,0,0"/>
+                                                        </StackPanel>
+
+                                                        <Button Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Padding="14,7"
+                                            MinWidth="82"
+                                            Tag="{Binding ProjectId}"
+                                                                Click="PluginCardInstallRemove_Click"
+                                            Foreground="White"
+                                            BorderThickness="0"
+                                            Cursor="Hand">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button">
+                                                                    <Setter Property="Background"
+                                                        Value="#168B4B"/>
+                                                                    <Setter Property="Content"
+                                                        Value="Install"/>
+
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsInstalled}"
+                                                                 Value="True">
+                                                                            <Setter Property="Background"
+                                                                Value="#C83D45"/>
+                                                                            <Setter Property="Content"
+                                                                Value="Remove"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                        </Button>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                                <!-- PLUGIN DETAILS -->
+                                <Grid x:Name="PluginDetailsPanel"
+                  Visibility="Collapsed"
+                  Background="#10171F">
+
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Grid.Row="0"
+                            Margin="8,4,8,12">
+
+                                        <Button Content="← Back to results"
+                                                Click="BackToPluginsResults_Click"
+                            HorizontalAlignment="Left"
+                            Padding="10,6"
+                            Margin="0,0,0,12"
+                            Background="#263746"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+
+                                        <TextBlock x:Name="PluginDetailsTitle"
+                               Text="Plugin name"
+                               Foreground="White"
+                               FontSize="22"
+                               FontWeight="Bold"/>
+
+                                        <TextBlock x:Name="PluginDetailsAuthor"
+                               Text="By author • Modrinth"
+                               Foreground="#91A0AE"
+                               FontSize="12"
+                               Margin="0,4,0,0"/>
+                                    </StackPanel>
+
+                                    <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto">
+                                        <StackPanel Margin="8,0,8,8">
+                                            <TextBlock Text="DESCRIPTION"
+                                   Foreground="#7DE0A4"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,7"/>
+
+                                            <TextBlock x:Name="PluginDetailsDescription"
+                                   Text=""
+                                   Foreground="#C0CAD3"
+                                   FontSize="13"
+                                   TextWrapping="Wrap"
+                                   LineHeight="20"
+                                   Margin="0,0,0,18"/>
+
+                                            <TextBlock Text="VERSIONS"
+                                   Foreground="#7DE0A4"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,8"/>
+
+                                            <StackPanel x:Name="PluginDetailsVersions"/>
+                                        </StackPanel>
+                                    </ScrollViewer>
+
+                                    <StackPanel Grid.Row="2"
+            Margin="8,8,8,4">
+
+                                        <Button x:Name="PluginInstallRemoveButton"
+            Content="Remove plugin"
+            Click="InstallPlugin_Click"
+            Visibility="Collapsed"
+            HorizontalAlignment="Left"
+            Padding="12,7"
+            Background="#8B3434"
+            Foreground="White"
+            BorderThickness="0"
+            Cursor="Hand"
+            Margin="0,0,0,8"/>
+
+                                        <TextBlock x:Name="PluginDetailsStatus"
+               Text="Loading..."
+               Foreground="#91A0AE"
+               FontSize="11"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- STATUS -->
+                        <TextBlock x:Name="PluginsResultsStatus"
+               Grid.Row="3"
+               Text="Search Modrinth for compatible plugins."
+               Foreground="#91A0AE"
+               FontSize="11"
+               Margin="2,10,0,0"/>
+                    </Grid>
+
+
+                    <!-- WORLD MANAGEMENT -->
+                    <ScrollViewer x:Name="WorldTabContent"
+                                  Visibility="Collapsed"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <StackPanel Margin="0,0,0,20">
+                                <TextBlock Text="World Management" Foreground="White"
+                                           FontSize="22" FontWeight="Bold"/>
+                                <TextBlock Text="Manage, download, upload or generate your server world."
+                                           Foreground="#8797A6" FontSize="13" Margin="0,6,0,0"/>
+                            </StackPanel>
+
+                            <!-- CURRENT WORLD -->
+                            <Border Background="#111820" BorderBrush="#263340" BorderThickness="1"
+                                    CornerRadius="10" Padding="20" Margin="0,0,0,15">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,15">
+                                        <StackPanel>
+                                            <TextBlock Text="CURRENT WORLD" Foreground="#48D98A"
+                                                       FontSize="11" FontWeight="Bold"/>
+                                            <TextBlock x:Name="WorldNameText" Text="world" Foreground="White"
+                                                       FontSize="20" FontWeight="Bold" Margin="0,7,0,0"/>
+                                            <TextBlock x:Name="WorldPathText" Text="World folder"
+                                                       Foreground="#8797A6" FontSize="11" Margin="0,4,0,0"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <Button Content="Refresh" Style="{StaticResource NavButton}"
+                                                Padding="13,8" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top" Click="RefreshWorld_Click"/>
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="WORLD SIZE" Foreground="#718292" FontSize="10" FontWeight="Bold"/>
+                                            <TextBlock x:Name="WorldSizeText" Text="—" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="LAST MODIFIED" Foreground="#718292" FontSize="10" FontWeight="Bold"/>
+                                            <TextBlock x:Name="WorldModifiedText" Text="—" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="STATUS" Foreground="#718292" FontSize="10" FontWeight="Bold"/>
+                                            <TextBlock x:Name="WorldStatusText" Text="Not loaded" Foreground="#48D98A" FontSize="14" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- DOWNLOAD / UPLOAD -->
+                            <Grid Margin="0,0,0,15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="#111820" BorderBrush="#263340" BorderThickness="1"
+                                        CornerRadius="10" Padding="20" Margin="0,0,7,0">
+                                    <StackPanel>
+                                        <TextBlock Text="DOWNLOAD WORLD" Foreground="#48D98A" FontSize="11" FontWeight="Bold"/>
+                                        <TextBlock Text="Save a ZIP copy of your current world to your computer."
+                                                   Foreground="#AAB8C5" FontSize="12" TextWrapping="Wrap" Margin="0,9,0,16"/>
+                                        <Button Content="Download World (.zip)" Style="{StaticResource ActionButton}"
+                                                HorizontalAlignment="Left" Padding="16,10" Click="DownloadWorld_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#111820" BorderBrush="#263340" BorderThickness="1"
+                                        CornerRadius="10" Padding="20" Margin="7,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="UPLOAD WORLD" Foreground="#48D98A" FontSize="11" FontWeight="Bold"/>
+                                        <TextBlock Text="Import a world from a ZIP file. Your current world is backed up first."
+                                                   Foreground="#AAB8C5" FontSize="12" TextWrapping="Wrap" Margin="0,9,0,16"/>
+                                        <Button Content="Upload World (.zip)" Style="{StaticResource ActionButton}"
+                                                HorizontalAlignment="Left" Padding="16,10" Click="UploadWorld_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- GENERATE NEW WORLD -->
+                            <Border Background="#111820" BorderBrush="#263340" BorderThickness="1"
+                                    CornerRadius="10" Padding="20" Margin="0,0,0,15">
+                                <StackPanel>
+                                    <TextBlock Text="GENERATE NEW WORLD" Foreground="#48D98A"
+                                               FontSize="11" FontWeight="Bold"/>
+                                    <TextBlock Text="Create a fresh world using your chosen seed and world type. The current world will be backed up automatically."
+                                               Foreground="#AAB8C5" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,16"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.5*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="World Seed (leave blank for random)" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+                                            <TextBox x:Name="WorldSeedBox" Style="{StaticResource FieldBox}" Margin="0,7,12,0"
+                                                     ToolTip="Enter a numeric or text seed"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="World Type" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+
+
+                                            <ComboBox x:Name="WorldTypeBox"
+          Style="{StaticResource FieldCombo}"
+          Margin="0,7,0,0"
+          SelectedIndex="0">
+
+                                                <ComboBoxItem Content="Normal" Tag="minecraft:normal"/>
+                                                <ComboBoxItem Content="Flat" Tag="minecraft:flat"/>
+                                                <ComboBoxItem Content="Large Biomes" Tag="minecraft:large_biomes"/>
+                                                <ComboBoxItem Content="Amplified" Tag="minecraft:amplified"/>
+
+                                            </ComboBox>
+
+                                        </StackPanel>
+                                    </Grid>
+                                    <CheckBox x:Name="WorldStructuresCheck" Content="Generate structures (villages, temples, etc.)"
+                                              IsChecked="True" Foreground="#D5DEE6" Margin="0,14,0,17"/>
+                                    <Button Content="Generate New World" Background="#168B4B" Foreground="White"
+                                            FontWeight="SemiBold" BorderThickness="0" Padding="18,11"
+                                            HorizontalAlignment="Left" Cursor="Hand" Click="GenerateWorld_Click"/>
+                                    <TextBlock Text="World changes require the server to be stopped. Backups are stored in the server's .blockhost-world-backups folder."
+                                               Foreground="#718292" FontSize="10" TextWrapping="Wrap" Margin="0,13,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="WorldActionStatusText" Text="" Foreground="#48D98A"
+                                       FontSize="12" TextWrapping="Wrap" Margin="2,0,0,5"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- FILE BROWSER -->
+                    <Grid x:Name="FilesTabContent" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="Server Files" Foreground="White"
+                           FontSize="20" FontWeight="Bold"/>
+                            <TextBlock Text="Browse the contents of this server's folder."
+                           Foreground="#8797A6" FontSize="13"
+                           Margin="0,7,0,14"/>
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button x:Name="FilesUpButton" Grid.Column="0"
+                        Content="↑  Up" Style="{StaticResource NavButton}"
+                        Padding="12,8" Margin="0,0,10,0"
+                        Click="FilesUp_Click"/>
+
+                            <Border Grid.Column="1" Background="#202D38"
+                        BorderBrush="#344453" BorderThickness="1"
+                        CornerRadius="6" Padding="10,8">
+                                <TextBlock x:Name="FilesPathText" Text="Server folder"
+                               Foreground="#AAB8C5" FontSize="11"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                            </Border>
+
+                            <Button Grid.Column="2" Content="Refresh"
+                        Style="{StaticResource NavButton}"
+                        Padding="12,8" Margin="8,0,0,0"
+                        Click="RefreshFiles_Click"/>
+                        </Grid>
+
+                        <Grid Grid.Row="2">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="FilesList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource NavButton}"
+                                        Tag="{Binding}"
+                                        Click="FileEntry_Click"
+                                        Padding="12,11"
+                                        Margin="0,2">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="32"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Text="{Binding Icon}"
+                                                   FontSize="17"
+                                                   VerticalAlignment="Center"/>
+
+                                                    <StackPanel Grid.Column="1"
+                                                    VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding DisplayName}"
+                                                       Foreground="White"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Details}"
+                                                       Foreground="#718292"
+                                                       FontSize="10"
+                                                       Margin="0,3,0,0"/>
+                                                    </StackPanel>
+
+                                                    <TextBlock Grid.Column="2"
+                                                   Text="{Binding ActionLabel}"
+                                                   Foreground="#48D98A"
+                                                   FontSize="11"
+                                                   VerticalAlignment="Center"
+                                                   Margin="12,0,4,0"/>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <TextBlock x:Name="FilesEmptyText"
+                           Text="This folder is empty."
+                           Foreground="#718292"
+                           FontSize="13"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="Collapsed"/>
+                        </Grid>
+                    </Grid>
+
+                    <!-- PLAYERS TAB -->
+
+
+                    <ScrollViewer x:Name="PlayersTabContent"
+              Visibility="Collapsed"
+              VerticalScrollBarVisibility="Auto"
+              HorizontalScrollBarVisibility="Disabled">
+
+                        <StackPanel>
+
+                            <!-- CARD OVERVIEW -->
+                            <StackPanel x:Name="PlayerManagementOverview">
+
+                                <!-- HEADER -->
+                                <StackPanel Margin="0,0,0,22">
+                                    <TextBlock Text="Player Management"
+                       Foreground="White"
+                       FontSize="22"
+                       FontWeight="Bold"/>
+
+                                    <TextBlock Text="Manage permissions, player access and server bans."
+                       Foreground="#8797A6"
+                       FontSize="13"
+                       Margin="0,6,0,0"/>
+                                </StackPanel>
+
+                                <!-- FOUR MANAGEMENT CARDS -->
+                                <Grid Margin="0,0,0,22">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button x:Name="WhitelistPlayersButton"
+                    Grid.Row="0" Grid.Column="0" Click="WhitelistPlayersButton_Click"
+                    Style="{StaticResource NavButton}"
+                    Background="#111820"
+                    BorderBrush="#263340"
+                    BorderThickness="1"
+                    Padding="18"
+                    Margin="0,0,8,8">
+                                        <StackPanel HorizontalAlignment="Left">
+                                            <TextBlock Text="WHITELIST" Foreground="#48D98A"
+                               FontSize="11" FontWeight="Bold"/>
+                                            <TextBlock Text="Allowed Players" Foreground="White"
+                               FontSize="16" FontWeight="SemiBold"
+                               Margin="0,8,0,4"/>
+                                            <TextBlock Text="Manage who can join your server."
+                               Foreground="#8797A6" FontSize="11"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button x:Name="OpPlayersButton"
+                    Grid.Row="0" Grid.Column="1" Click="OpPlayersButton_Click"
+                    Style="{StaticResource NavButton}"
+                    Background="#111820"
+                    BorderBrush="#263340"
+                    BorderThickness="1"
+                    Padding="18"
+                    Margin="8,0,0,8">
+                                        <StackPanel HorizontalAlignment="Left">
+                                            <TextBlock Text="OP PLAYERS" Foreground="#E8BD62"
+                               FontSize="11" FontWeight="Bold"/>
+                                            <TextBlock Text="Server Operators" Foreground="White"
+                               FontSize="16" FontWeight="SemiBold"
+                               Margin="0,8,0,4"/>
+                                            <TextBlock Text="Manage players with operator permissions."
+                               Foreground="#8797A6" FontSize="11"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button x:Name="BannedPlayersButton"
+                    Grid.Row="1" Grid.Column="0" Click="BannedPlayersButton_Click"
+                    Style="{StaticResource NavButton}"
+                    Background="#111820"
+                    BorderBrush="#263340"
+                    BorderThickness="1"
+                    Padding="18"
+                    Margin="0,8,8,0">
+                                        <StackPanel HorizontalAlignment="Left">
+                                            <TextBlock Text="BANNED PLAYERS" Foreground="#E66B72"
+                               FontSize="11" FontWeight="Bold"/>
+                                            <TextBlock Text="Player Bans" Foreground="White"
+                               FontSize="16" FontWeight="SemiBold"
+                               Margin="0,8,0,4"/>
+                                            <TextBlock Text="Manage banned Minecraft accounts."
+                               Foreground="#8797A6" FontSize="11"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button x:Name="IpBannedPlayersButton"
+                    Grid.Row="1" Grid.Column="1" Click="IpBannedPlayersButton_Click"
+                    Style="{StaticResource NavButton}"
+                    Background="#111820"
+                    BorderBrush="#263340"
+                    BorderThickness="1"
+                    Padding="18"
+                    Margin="8,8,0,0">
+                                        <StackPanel HorizontalAlignment="Left">
+                                            <TextBlock Text="IP BANNED PLAYERS" Foreground="#E66B72"
+                               FontSize="11" FontWeight="Bold"/>
+                                            <TextBlock Text="IP Restrictions" Foreground="White"
+                               FontSize="16" FontWeight="SemiBold"
+                               Margin="0,8,0,4"/>
+                                            <TextBlock Text="Manage banned IP addresses."
+                               Foreground="#8797A6" FontSize="11"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                            </StackPanel>
+
+                            <!-- SELECTED MANAGEMENT SECTION -->
+                            <Border x:Name="PlayerManagementPanel"
+                Background="#111820"
+                BorderBrush="#263340"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="20"
+                Visibility="Collapsed">
+
+                                <StackPanel>
+
+                                    <Button Content="←  Back to Player Management"
+                            Style="{StaticResource NavButton}"
+                            Background="#202D38"
+                            Foreground="#D6E0E8"
+                            HorizontalAlignment="Left"
+                            Padding="12,8"
+                            Margin="0,0,0,18"
+                            Click="BackToPlayerCategoriesButton_Click"/>
+
+                                    <TextBlock x:Name="PlayerManagementTitle"
+                           Text="Whitelist"
+                           Foreground="White"
+                           FontSize="18"
+                           FontWeight="Bold"/>
+
+                                    <TextBlock x:Name="PlayerManagementDescription"
+                           Text="Manage players allowed to join."
+                           Foreground="#8797A6"
+                           FontSize="12"
+                           Margin="0,5,0,16"/>
+
+                                    <!-- INPUT AND ADD BUTTON -->
+                                    <Grid Margin="0,0,0,5">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBox x:Name="PlayerManagementInput"
+                             Grid.Column="0"
+                             Style="{StaticResource FieldBox}"
+                             Margin="0,0,10,0"
+                             ToolTip="Enter a Minecraft username or IP address"
+                             TextChanged="PlayerManagementInput_TextChanged"/>
+
+                                        <Button x:Name="AddPlayerEntryButton"
+                            Grid.Column="1"
+                            Content="Add Entry"
+                            Style="{StaticResource ActionButton}"
+                            Padding="18,9"
+                            Click="AddPlayerEntryButton_Click"/>
+                                    </Grid>
+
+                                    <!-- SUCCESS MESSAGE -->
+                                    <TextBlock x:Name="PlayerManagementSuccessText"
+                           Text="Entry added successfully"
+                           Foreground="#48D98A"
+                           FontSize="11"
+                           Margin="2,3,0,14"
+                           Visibility="Collapsed"/>
+
+                                    <!-- PLAYER LIST -->
+                                    <ItemsControl x:Name="PlayerManagementList">
+
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#202D38"
+                                    CornerRadius="7"
+                                    Padding="12"
+                                    Margin="0,3">
+
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBlock Text="{Binding}"
+                                               Foreground="White"
+                                               FontSize="13"
+                                               VerticalAlignment="Center"/>
+
+                                                        <Button Grid.Column="1"
+                                            Content="×"
+                                            Width="30"
+                                            Height="28"
+                                            Background="#79353B"
+                                            Foreground="White"
+                                            BorderThickness="0"
+                                            FontSize="17"
+                                            FontWeight="Bold"
+                                            Cursor="Hand"
+                                            ToolTip="Remove entry"
+                                            Tag="{Binding}"
+                                            Click="RemovePlayerEntryButton_Click"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+
+                                    </ItemsControl>
+
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- CREATE SERVER -->
+        <ScrollViewer x:Name="CreateServerContent" Grid.Column="1"
+                      Margin="34,27,34,25"
+                      HorizontalContentAlignment="Stretch"
+                      VerticalScrollBarVisibility="Auto"
+                      Visibility="Collapsed">
+            <StackPanel HorizontalAlignment="Stretch">
+                <TextBlock Text="Create Server" FontSize="27"
+                           FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Configure your new Minecraft server instance."
+                           FontSize="13" Foreground="#8797A6" Margin="0,5,0,28"/>
+
+                <Border Background="#161F29" BorderBrush="#263340"
+                        BorderThickness="1" CornerRadius="12" Padding="24">
+                    <StackPanel>
+                        <TextBlock Text="SERVER NAME" Foreground="#AAB8C5"
+                                   FontSize="11" FontWeight="Bold" Margin="0,0,0,9"/>
+                        <TextBox x:Name="ServerNameBox" Style="{StaticResource FieldBox}"
+                                 Text="My Minecraft Server" Margin="0,0,0,22"/>
+
+                        <TextBlock Text="SERVER SOFTWARE" Foreground="#AAB8C5"
+                                   FontSize="11" FontWeight="Bold" Margin="0,0,0,9"/>
+                        <ComboBox x:Name="SoftwareBox" Style="{StaticResource FieldCombo}"
+          SelectedIndex="0"
+          SelectionChanged="SoftwareBox_SelectionChanged"
+          Margin="0,0,0,22">
+                            <ComboBoxItem Content="Vanilla"/>
+                            <ComboBoxItem Content="Fabric"/>
+                            <ComboBoxItem Content="Forge"/>
+                            <ComboBoxItem Content="NeoForge"/>
+                            <ComboBoxItem Content="Paper"/>
+                        </ComboBox>
+
+                        <TextBlock Text="MINECRAFT VERSION" Foreground="#AAB8C5"
+                                   FontSize="11" FontWeight="Bold" Margin="0,0,0,9"/>
+                        <ComboBox x:Name="VersionBox" Style="{StaticResource FieldCombo}"
+                                  IsEditable="False" IsEnabled="False" Margin="0,0,0,22"/>
+
+                        <TextBlock Text="INSTALLATION LOCATION" Foreground="#AAB8C5"
+                                   FontSize="11" FontWeight="Bold" Margin="0,0,0,9"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="LocationBox" Style="{StaticResource FieldBox}"
+                                     IsReadOnly="True" VerticalContentAlignment="Center"/>
+                            <Button Grid.Column="1" Content="Browse"
+                                    Style="{StaticResource ActionButton}"
+                                    Margin="10,0,0,0" Click="BrowseLocation_Click"/>
+                        </Grid>
+
+                        <TextBlock Text="A separate folder will be created for this server."
+                                   Foreground="#718292" FontSize="11" Margin="0,0,0,25"/>
+
+                        <Button x:Name="CreateServerButton" Content="Install Server"
+                                Style="{StaticResource ActionButton}"
+                                HorizontalAlignment="Left" Padding="25,13"
+                                Click="CreateServer_Click"/>
+
+                        <StackPanel x:Name="InstallationProgressPanel"
+                                    Visibility="Collapsed" Margin="0,20,0,0">
+                            <TextBlock x:Name="InstallationStepText"
+                                       Text="Preparing installation..." Foreground="#AAB8C5"
+                                       FontSize="12" Margin="0,0,0,9"/>
+                            <ProgressBar x:Name="InstallationProgressBar"
+                                         Minimum="0" Maximum="100" Value="0"
+                                         Height="10" Background="#263340"
+                                         Foreground="#35C878" BorderThickness="0"/>
+                            <TextBlock x:Name="InstallationProgressText" Text=""
+                                       Foreground="#8797A6" FontSize="11" Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="CreationStatus" Text=""
+                                   Foreground="#48D98A" FontSize="12"
+                                   TextWrapping="Wrap" Margin="0,18,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- SETTINGS -->
+        <ScrollViewer x:Name="SettingsContent" Grid.Column="1"
+                      Visibility="Collapsed" Margin="34,27,34,25"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+                <TextBlock Text="Settings" FontSize="25" FontWeight="Bold"
+                           Foreground="White"/>
+                <TextBlock Text="Configure your BlockHost application."
+                           FontSize="13" Foreground="#8797A6"
+                           Margin="0,5,0,28"/>
+
+                <!-- APPLICATION -->
+                <Border Background="#151E28" BorderBrush="#293846"
+                        BorderThickness="1" CornerRadius="12"
+                        Padding="22" Margin="0,0,0,18">
+                    <StackPanel>
+                        <TextBlock Text="APPLICATION" FontSize="11"
+                                   FontWeight="Bold" Foreground="#48D98A"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Text="BlockHost" FontSize="18"
+                                   FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock x:Name="VersionText"
+           Text="Loading version..."
+           FontSize="12"
+           Foreground="#8797A6"
+           Margin="0,4,0,18"/>
+                        <Border Background="#202D38" CornerRadius="8"
+                                Padding="13">
+                            <StackPanel>
+                                <TextBlock Text="Application location"
+                                           Foreground="#AAB8C5" FontSize="11"
+                                           FontWeight="SemiBold"/>
+                                <TextBlock x:Name="InstallationLocationText"
+                                           Text="Detecting installation location..."
+                                           Foreground="#D7E0E8" FontSize="12"
+                                           Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="Windows user"
+                                           Foreground="#AAB8C5" FontSize="11"
+                                           FontWeight="SemiBold" Margin="0,14,0,0"/>
+                                <TextBlock x:Name="WindowsUserText"
+                                           Text="Detecting user..."
+                                           Foreground="#D7E0E8" FontSize="12"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- SERVER DATA -->
+                <Border Background="#151E28" BorderBrush="#293846"
+                        BorderThickness="1" CornerRadius="12"
+                        Padding="22" Margin="0,0,0,18">
+                    <StackPanel>
+                        <TextBlock Text="SERVER DATA" FontSize="11"
+                                   FontWeight="Bold" Foreground="#48D98A"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Text="Your servers stay separate from the application."
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Foreground="White" TextWrapping="Wrap"/>
+                        <TextBlock Text="Server files and worlds are stored in your Documents folder."
+                                   FontSize="12" Foreground="#8797A6"
+                                   Margin="0,5,0,15" TextWrapping="Wrap"/>
+                        <Border Background="#202D38" CornerRadius="8"
+                                Padding="13">
+                            <StackPanel>
+                                <TextBlock Text="SERVER STORAGE LOCATION"
+                                           Foreground="#AAB8C5" FontSize="10"
+                                           FontWeight="Bold"/>
+                                <TextBlock x:Name="ServerStorageLocationText"
+                                           Text="Detecting server storage location..."
+                                           Foreground="#D7E0E8" FontSize="12"
+                                           Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- DANGER ZONE -->
+                <Border Background="#211719" BorderBrush="#71343A"
+                        BorderThickness="1" CornerRadius="12"
+                        Padding="22" Margin="0,0,0,25">
+                    <StackPanel>
+                        <TextBlock Text="DANGER ZONE" FontSize="11"
+                                   FontWeight="Bold" Foreground="#FF7777"
+                                   Margin="0,0,0,9"/>
+                        <TextBlock Text="Uninstall BlockHost" FontSize="18"
+                                   FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock Text="Remove the BlockHost application from this computer. You will be able to choose whether your server files and worlds should also be deleted."
+                                   FontSize="12" Foreground="#B99A9D"
+                                   TextWrapping="Wrap" Margin="0,6,0,17"/>
+                        <Button Content="Uninstall BlockHost"
+                                Background="#D64545" Foreground="White"
+                                FontWeight="SemiBold" FontSize="13"
+                                Padding="18,11" HorizontalAlignment="Left"
+                                BorderThickness="0" Cursor="Hand"
+                                Click="UninstallBlockHost_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="UninstallBorder"
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="8"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="UninstallBorder"
+                                                    Property="Background" Value="#F05252"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="UninstallBorder"
+                                                    Property="Background" Value="#B83232"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <TextBlock Text="Uninstalling will not delete server data unless you explicitly choose that option."
+                                   FontSize="11" Foreground="#A98286"
+                                   TextWrapping="Wrap" Margin="0,13,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- NETWORKING -->
+        <Grid x:Name="NetworkingContent" Grid.Column="1" Margin="34,27,34,25"
+              Visibility="Collapsed">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Networking" FontSize="27" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Manage your Playit.gg connection."
+                               FontSize="13" Foreground="#8797A6" Margin="0,5,0,22"
+                               TextWrapping="Wrap"/>
+
+                    <!-- PLAYIT WEBSITE -->
+                    <Border Background="#161F29" BorderBrush="#263340" BorderThickness="1"
+                            CornerRadius="10" Padding="20" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="PLAYIT.GG WEBSITE" Foreground="#72B9F5"
+                                           FontSize="10" FontWeight="Bold"/>
+                                <TextBlock Text="Playit dashboard" Foreground="White"
+                                           FontSize="17" FontWeight="SemiBold" Margin="0,6,0,4"/>
+                                <TextBlock Text="Open your Playit account to manage tunnels and connection settings."
+                                           Foreground="#A9B6C2" FontSize="12" TextWrapping="Wrap"
+                                           MaxWidth="560"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Open Website"
+                                    Style="{StaticResource ActionButton}"
+                                    VerticalAlignment="Center" Margin="16,0,0,0"
+                                    Click="OpenPlayitWebsite_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- PLAYIT APPLICATION -->
+                    <Border Background="#161F29" BorderBrush="#263340" BorderThickness="1"
+                            CornerRadius="10" Padding="20" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="PLAYIT APPLICATION" Foreground="#48D98A"
+                                           FontSize="10" FontWeight="Bold"/>
+                                <TextBlock x:Name="PlayitAppTitle" Text="Playit agent" Foreground="White"
+                                           FontSize="17" FontWeight="SemiBold" Margin="0,6,0,4"/>
+                                <TextBlock x:Name="PlayitAppDescription"
+                                           Text="Checking whether Playit is installed..."
+                                           Foreground="#A9B6C2" FontSize="12" TextWrapping="Wrap"
+                                           MaxWidth="560"/>
+                            </StackPanel>
+                            <Button x:Name="PlayitActionButton" Grid.Column="1"
+                                    Content="Checking..." Style="{StaticResource ActionButton}"
+                                    VerticalAlignment="Center" Margin="16,0,0,0"
+                                    IsEnabled="False" Click="PlayitActionButton_Click"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- OTHER PAGES -->
+        <Grid x:Name="PlaceholderContent" Grid.Column="1"
+              Visibility="Collapsed" Margin="34,27,34,25">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock x:Name="PageTitle" Text="My Servers"
+                           FontSize="30" FontWeight="Bold" Foreground="White"
+                           HorizontalAlignment="Center"/>
+                <TextBlock x:Name="PageDescription" Text="View and manage your servers."
+                           FontSize="14" Foreground="#8797A6" Margin="0,12,0,0"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="This section is under development."
+                           FontSize="12" Foreground="#647585" Margin="0,25,0,0"
+                           HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
